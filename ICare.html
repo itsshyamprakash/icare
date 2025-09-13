@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ind Innovation - ITIL Ticketing System</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f0f0f0;
+            --secondary-bg: #ffffff;
+            --header-bg: #2c3e50;
+            --accent-color: #e74c3c;
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+            --border-color: #bdc3c7;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: var(--text-light);
+            padding: 15px 0;
+            border-bottom: 5px solid var(--accent-color);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo h1 {
+            margin-left: 10px;
+            font-size: 24px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .sidebar {
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h3 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            color: var(--text-dark);
+            text-decoration: none;
+            display: block;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: var(--primary-bg);
+        }
+
+        .content {
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--primary-bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #7f8c8d;
+        }
+
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #219653;
+        }
+
+        .tickets-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .tickets-table th,
+        .tickets-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tickets-table th {
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+        }
+
+        .tickets-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .priority-high {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .status-open {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .status-in-progress {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+
+        .status-resolved {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .status-closed {
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-bg);
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--accent-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--accent-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--secondary-bg);
+            color: var(--text-dark);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .parts-list {
+            margin-top: 10px;
+        }
+
+        .part-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background-color: var(--primary-bg);
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            color: #7f8c8d;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            background-color: var(--secondary-bg);
+            color: var(--text-dark);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid var(--accent-color);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">II</div>
+                <h1>Ind Innovation</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Dashboard</a></li>
+                    <li><a href="#">Reports</a></li>
+                    <li><a href="#">Settings</a></li>
+                    <li><a href="#">Help</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Main Menu</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="menu-item" data-tab="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="menu-item" data-tab="tickets">All Tickets</a></li>
+                    <li><a href="#" class="menu-item" data-tab="create-ticket">Create New Ticket</a></li>
+                    <li><a href="#" class="menu-item" data-tab="technicians">Technicians</a></li>
+                    <li><a href="#" class="menu-item" data-tab="parts">Parts Inventory</a></li>
+                    <li><a href="#" class="menu-item" data-tab="sla">SLA Management</a></li>
+                    <li><a href="#" class="menu-item" data-tab="import-export">Import/Export</a></li>
+                </ul>
+                
+                <h3>Filters</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#">Open Tickets</a></li>
+                    <li><a href="#">High Priority</a></li>
+                    <li><a href="#">My Assignments</a></li>
+                    <li><a href="#">Overdue</a></li>
+                </ul>
+            </div>
+
+            <div class="content">
+                <div class="tab-container">
+                    <!-- Dashboard Tab -->
+                    <div id="dashboard" class="tab-content active">
+                        <h2>Dashboard</h2>
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <h3>Open Tickets</h3>
+                                <div class="number" id="open-tickets-count">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>High Priority</h3>
+                                <div class="number" id="high-priority-count">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Avg. Resolution Time</h3>
+                                <div class="number" id="avg-resolution-time">0h</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>SLA Compliance</h3>
+                                <div class="number" id="sla-compliance">0%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="create-ticket-btn">Create New Ticket</button>
+                            <button class="btn btn-secondary" id="export-btn">Export Data</button>
+                            <button class="btn btn-secondary" id="import-btn">Import Data</button>
+                        </div>
+                        
+                        <h3>Recent Tickets</h3>
+                        <table class="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Subject</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Technician</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-tickets">
+                                <!-- Recent tickets will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- All Tickets Tab -->
+                    <div id="tickets" class="tab-content">
+                        <h2>All Tickets</h2>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="filter-open">Open</button>
+                            <button class="btn btn-secondary" id="filter-all">All</button>
+                            <button class="btn btn-secondary" id="filter-closed">Closed</button>
+                            <input type="text" id="search-tickets" placeholder="Search tickets...">
+                        </div>
+                        
+                        <table class="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Technician</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-tickets">
+                                <!-- All tickets will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Create Ticket Tab -->
+                    <div id="create-ticket" class="tab-content">
+                        <h2>Create New Ticket</h2>
+                        <form id="ticket-form">
+                            <div class="form-group">
+                                <label for="ticket-subject">Subject *</label>
+                                <input type="text" id="ticket-subject" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-description">Description *</label>
+                                <textarea id="ticket-description" required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-type">Type *</label>
+                                <select id="ticket-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Network">Network</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-priority">Priority *</label>
+                                <select id="ticket-priority" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-customer">Customer Name *</label>
+                                <input type="text" id="ticket-customer" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-contact">Contact Information *</label>
+                                <input type="text" id="ticket-contact" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-technician">Assign Technician</label>
+                                <select id="ticket-technician">
+                                    <option value="">Unassigned</option>
+                                    <!-- Technicians will be populated here -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticket-sla">SLA Level</label>
+                                <select id="ticket-sla">
+                                    <option value="Standard">Standard (72h)</option>
+                                    <option value="Priority">Priority (24h)</option>
+                                    <option value="Critical">Critical (4h)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="cancel-ticket">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Create Ticket</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Import/Export Tab -->
+                    <div id="import-export" class="tab-content">
+                        <h2>Import/Export Data</h2>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="export-all-btn">Export All Data to Excel</button>
+                            <button class="btn btn-secondary" id="import-excel-btn">Import from Excel</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="import-file">Select Excel File to Import</label>
+                            <input type="file" id="import-file" accept=".xlsx, .xls">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="process-import-btn" disabled>Process Import</button>
+                        </div>
+                        
+                        <h3>Import Guidelines</h3>
+                        <ul>
+                            <li>Ensure your Excel file follows the correct format</li>
+                            <li>Tickets should be in a sheet named "Tickets"</li>
+                            <li>Technicians should be in a sheet named "Technicians"</li>
+                            <li>Parts should be in a sheet named "Parts"</li>
+                            <li>Backup your data before importing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Detail Modal -->
+    <div class="modal" id="ticket-detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ticket Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="ticket-detail-content">
+                <!-- Ticket details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Part Modal -->
+    <div class="modal" id="add-part-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Part to Ticket</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="add-part-form">
+                <input type="hidden" id="part-ticket-id">
+                <div class="form-group">
+                    <label for="part-name">Part Name *</label>
+                    <input type="text" id="part-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="part-quantity">Quantity *</label>
+                    <input type="number" id="part-quantity" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="part-cost">Unit Cost</label>
+                    <input type="number" id="part-cost" min="0" step="0.01">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-add-part">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Part</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Ind Innovation ITIL Ticketing System v1.0 &copy; 2023</p>
+        </div>
+    </footer>
+
+    <div class="notification" id="notification">
+        <span class="notification-icon">✓</span>
+        <span id="notification-message"></span>
+    </div>
+
+    <script>
+        // Main application logic
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data
+            initData();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Load initial data
+            loadDashboard();
+            loadAllTickets();
+            populateTechniciansDropdown();
+        });
+        
+        // Data structure
+        let tickets = [];
+        let technicians = [];
+        let parts = [];
+        
+        // Initialize data from localStorage or use defaults
+        function initData() {
+            // Try to load data from localStorage
+            const savedTickets = localStorage.getItem('ind_innovation_tickets');
+            const savedTechnicians = localStorage.getItem('ind_innovation_technicians');
+            const savedParts = localStorage.getItem('ind_innovation_parts');
+            
+            if (savedTickets) {
+                tickets = JSON.parse(savedTickets);
+            } else {
+                // Sample data for demonstration
+                tickets = [
+                    {
+                        id: 1001,
+                        subject: "Laptop not turning on",
+                        description: "User reports that their laptop does not power on when pressing the power button.",
+                        type: "Hardware",
+                        priority: "High",
+                        status: "Open",
+                        customer: "John Smith",
+                        contact: "jsmith@company.com, ext. 1234",
+                        technician: "Mike Johnson",
+                        sla: "Priority",
+                        created: "2023-05-15 09:30",
+                        closed: "",
+                        parts: [
+                            { name: "Power Adapter", quantity: 1, cost: 45.99 }
+                        ]
+                    },
+                    {
+                        id: 1002,
+                        subject: "Software licensing issue",
+                        description: "User cannot activate the new software license purchased last week.",
+                        type: "Software",
+                        priority: "Medium",
+                        status: "In Progress",
+                        customer: "Sarah Williams",
+                        contact: "swilliams@company.com, ext. 5678",
+                        technician: "Alex Chen",
+                        sla: "Standard",
+                        created: "2023-05-16 14:15",
+                        closed: "",
+                        parts: []
+                    },
+                    {
+                        id: 1003,
+                        subject: "Printer jam in accounting",
+                        description: "The laser printer in accounting department is consistently jamming.",
+                        type: "Hardware",
+                        priority: "Medium",
+                        status: "Resolved",
+                        customer: "Robert Kim",
+                        contact: "rkim@company.com, ext. 9012",
+                        technician: "Mike Johnson",
+                        sla: "Standard",
+                        created: "2023-05-10 11:20",
+                        closed: "2023-05-12 15:45",
+                        parts: [
+                            { name: "Printer Roller", quantity: 1, cost: 32.50 }
+                        ]
+                    }
+                ];
+            }
+            
+            if (savedTechnicians) {
+                technicians = JSON.parse(savedTechnicians);
+            } else {
+                // Sample technicians
+                technicians = [
+                    { id: 1, name: "Mike Johnson", specialization: "Hardware", email: "mjohnson@indinnovation.com" },
+                    { id: 2, name: "Alex Chen", specialization: "Software", email: "achen@indinnovation.com" },
+                    { id: 3, name: "Priya Sharma", specialization: "Network", email: "psharma@indinnovation.com" }
+                ];
+            }
+            
+            if (savedParts) {
+                parts = JSON.parse(savedParts);
+            } else {
+                // Sample parts
+                parts = [
+                    { id: 1, name: "Power Adapter", stock: 12, cost: 45.99 },
+                    { id: 2, name: "Laptop Keyboard", stock: 5, cost: 78.50 },
+                    { id: 3, name: "Printer Roller", stock: 8, cost: 32.50 },
+                    { id: 4, name: "Network Cable", stock: 50, cost: 12.99 },
+                    { id: 5, name: "SSD 500GB", stock: 7, cost: 89.99 }
+                ];
+            }
+            
+            // Save to localStorage
+            saveAllData();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Create ticket button
+            document.getElementById('create-ticket-btn').addEventListener('click', function() {
+                switchTab('create-ticket');
+            });
+            
+            // Ticket form submission
+            document.getElementById('ticket-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                createNewTicket();
+            });
+            
+            // Cancel ticket button
+            document.getElementById('cancel-ticket').addEventListener('click', function() {
+                document.getElementById('ticket-form').reset();
+                switchTab('dashboard');
+            });
+            
+            // Export buttons
+            document.getElementById('export-btn').addEventListener('click', function() {
+                switchTab('import-export');
+            });
+            
+            document.getElementById('export-all-btn').addEventListener('click', function() {
+                exportToExcel();
+            });
+            
+            // Import buttons
+            document.getElementById('import-btn').addEventListener('click', function() {
+                switchTab('import-export');
+            });
+            
+            document.getElementById('import-excel-btn').addEventListener('click', function() {
+                document.getElementById('import-file').click();
+            });
+            
+            document.getElementById('import-file').addEventListener('change', function() {
+                document.getElementById('process-import-btn').disabled = !this.files.length;
+            });
+            
+            document.getElementById('process-import-btn').addEventListener('click', function() {
+                const file = document.getElementById('import-file').files[0];
+                if (file) {
+                    importFromExcel(file);
+                }
+            });
+            
+            // Filter buttons
+            document.getElementById('filter-open').addEventListener('click', function() {
+                filterTickets('Open');
+            });
+            
+            document.getElementById('filter-all').addEventListener('click', function() {
+                filterTickets('All');
+            });
+            
+            document.getElementById('filter-closed').addEventListener('click', function() {
+                filterTickets('Closed');
+            });
+            
+            // Search input
+            document.getElementById('search-tickets').addEventListener('input', function() {
+                searchTickets(this.value);
+            });
+            
+            // Modal close buttons
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                });
+            });
+            
+            document.querySelector('.close-add-part').addEventListener('click', function() {
+                document.getElementById('add-part-modal').style.display = 'none';
+            });
+            
+            // Add part form
+            document.getElementById('add-part-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addPartToTicket();
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Refresh data if needed
+            if (tabId === 'dashboard') {
+                loadDashboard();
+            } else if (tabId === 'tickets') {
+                loadAllTickets();
+            } else if (tabId === 'import-export') {
+                // Nothing special needed
+            }
+        }
+        
+        // Load dashboard data
+        function loadDashboard() {
+            // Calculate stats
+            const openTickets = tickets.filter(ticket => ticket.status === 'Open' || ticket.status === 'In Progress').length;
+            const highPriorityTickets = tickets.filter(ticket => ticket.priority === 'High' || ticket.priority === 'Critical').length;
+            
+            // Update stats
+            document.getElementById('open-tickets-count').textContent = openTickets;
+            document.getElementById('high-priority-count').textContent = highPriorityTickets;
+            
+            // Load recent tickets (last 5)
+            const recentTickets = [...tickets].sort((a, b) => new Date(b.created) - new Date(a.created)).slice(0, 5);
+            const recentTicketsBody = document.getElementById('recent-tickets');
+            recentTicketsBody.innerHTML = '';
+            
+            recentTickets.forEach(ticket => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.subject}</td>
+                    <td><span class="priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span></td>
+                    <td><span class="status-${ticket.status.toLowerCase().replace(' ', '-')}">${ticket.status}</span></td>
+                    <td>${ticket.technician || 'Unassigned'}</td>
+                    <td>${formatDate(ticket.created)}</td>
+                `;
+                row.addEventListener('click', () => showTicketDetails(ticket.id));
+                recentTicketsBody.appendChild(row);
+            });
+        }
+        
+        // Load all tickets
+        function loadAllTickets() {
+            const allTicketsBody = document.getElementById('all-tickets');
+            allTicketsBody.innerHTML = '';
+            
+            tickets.forEach(ticket => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.subject}</td>
+                    <td>${ticket.type}</td>
+                    <td><span class="priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span></td>
+                    <td><span class="status-${ticket.status.toLowerCase().replace(' ', '-')}">${ticket.status}</span></td>
+                    <td>${ticket.technician || 'Unassigned'}</td>
+                    <td>${formatDate(ticket.created)}</td>
+                    <td>
+                        <button class="btn btn-primary view-ticket" data-id="${ticket.id}">View</button>
+                    </td>
+                `;
+                allTicketsBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-ticket').forEach(button => {
+                button.addEventListener('click', function() {
+                    const ticketId = parseInt(this.getAttribute('data-id'));
+                    showTicketDetails(ticketId);
+                });
+            });
+        }
+        
+        // Populate technicians dropdown
+        function populateTechniciansDropdown() {
+            const dropdown = document.getElementById('ticket-technician');
+            dropdown.innerHTML = '<option value="">Unassigned</option>';
+            
+            technicians.forEach(tech => {
+                const option = document.createElement('option');
+                option.value = tech.name;
+                option.textContent = tech.name;
+                dropdown.appendChild(option);
+            });
+        }
+        
+        // Create a new ticket
+        function createNewTicket() {
+            // Generate a new ID
+            const newId = tickets.length > 0 ? Math.max(...tickets.map(t => t.id)) + 1 : 1001;
+            
+            // Get form values
+            const subject = document.getElementById('ticket-subject').value;
+            const description = document.getElementById('ticket-description').value;
+            const type = document.getElementById('ticket-type').value;
+            const priority = document.getElementById('ticket-priority').value;
+            const customer = document.getElementById('ticket-customer').value;
+            const contact = document.getElementById('ticket-contact').value;
+            const technician = document.getElementById('ticket-technician').value;
+            const sla = document.getElementById('ticket-sla').value;
+            
+            // Create new ticket object
+            const newTicket = {
+                id: newId,
+                subject,
+                description,
+                type,
+                priority,
+                status: 'Open',
+                customer,
+                contact,
+                technician,
+                sla,
+                created: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                closed: '',
+                parts: []
+            };
+            
+            // Add to tickets array
+            tickets.push(newTicket);
+            
+            // Save data
+            saveAllData();
+            
+            // Reset form
+            document.getElementById('ticket-form').reset();
+            
+            // Show notification
+            showNotification('Ticket created successfully!');
+            
+            // Switch to dashboard
+            switchTab('dashboard');
+        }
+        
+        // Show ticket details
+        function showTicketDetails(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            const modalContent = document.getElementById('ticket-detail-content');
+            modalContent.innerHTML = `
+                <div class="form-group">
+                    <label>Ticket ID</label>
+                    <input type="text" value="${ticket.id}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" value="${ticket.subject}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea readonly>${ticket.description}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Type</label>
+                    <input type="text" value="${ticket.type}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Priority</label>
+                    <input type="text" value="${ticket.priority}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="detail-status">
+                        <option value="Open" ${ticket.status === 'Open' ? 'selected' : ''}>Open</option>
+                        <option value="In Progress" ${ticket.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="Resolved" ${ticket.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+                        <option value="Closed" ${ticket.status === 'Closed' ? 'selected' : ''}>Closed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Customer</label>
+                    <input type="text" value="${ticket.customer}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Contact</label>
+                    <input type="text" value="${ticket.contact}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Technician</label>
+                    <select id="detail-technician">
+                        <option value="">Unassigned</option>
+                        ${technicians.map(tech => 
+                            `<option value="${tech.name}" ${ticket.technician === tech.name ? 'selected' : ''}>${tech.name}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>SLA</label>
+                    <input type="text" value="${ticket.sla}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Created</label>
+                    <input type="text" value="${formatDate(ticket.created)}" readonly>
+                </div>
+                
+                ${ticket.closed ? `
+                <div class="form-group">
+                    <label>Closed</label>
+                    <input type="text" value="${formatDate(ticket.closed)}" readonly>
+                </div>
+                ` : ''}
+                
+                <h3>Parts Used</h3>
+                <div id="ticket-parts-list">
+                    ${ticket.parts.length > 0 ? 
+                        ticket.parts.map(part => `
+                            <div class="part-item">
+                                <span>${part.name} (x${part.quantity})</span>
+                                <span>$${(part.cost * part.quantity).toFixed(2)}</span>
+                            </div>
+                        `).join('') : 
+                        '<p>No parts recorded for this ticket.</p>'
+                    }
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="add-part-btn">Add Part</button>
+                    <button type="button" class="btn btn-success" id="save-ticket-btn">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" id="close-ticket-btn" ${ticket.status === 'Closed' ? 'disabled' : ''}>Close Ticket</button>
+                </div>
+            `;
+            
+            // Add event listeners
+            document.getElementById('add-part-btn').addEventListener('click', function() {
+                document.getElementById('part-ticket-id').value = ticket.id;
+                document.getElementById('add-part-modal').style.display = 'flex';
+            });
+            
+            document.getElementById('save-ticket-btn').addEventListener('click', function() {
+                updateTicket(ticket.id);
+            });
+            
+            document.getElementById('close-ticket-btn').addEventListener('click', function() {
+                closeTicket(ticket.id);
+            });
+            
+            // Show the modal
+            document.getElementById('ticket-detail-modal').style.display = 'flex';
+        }
+        
+        // Update ticket
+        function updateTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            // Get updated values
+            const status = document.getElementById('detail-status').value;
+            const technician = document.getElementById('detail-technician').value;
+            
+            // Update ticket
+            ticket.status = status;
+            ticket.technician = technician;
+            
+            // If status is changed to closed and not already closed
+            if (status === 'Closed' && !ticket.closed) {
+                ticket.closed = new Date().toISOString().replace('T', ' ').substring(0, 16);
+            }
+            
+            // Save data
+            saveAllData();
+            
+            // Show notification
+            showNotification('Ticket updated successfully!');
+            
+            // Close modal
+            document.getElementById('ticket-detail-modal').style.display = 'none';
+            
+            // Refresh views
+            loadDashboard();
+            loadAllTickets();
+        }
+        
+        // Close ticket
+        function closeTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            // Update ticket
+            ticket.status = 'Closed';
+            ticket.closed = new Date().toISOString().replace('T', ' ').substring(0, 16);
+            
+            // Save data
+            saveAllData();
+            
+            // Show notification
+            showNotification('Ticket closed successfully!');
+            
+            // Close modal
+            document.getElementById('ticket-detail-modal').style.display = 'none';
+            
+            // Refresh views
+            loadDashboard();
+            loadAllTickets();
+        }
+        
+        // Add part to ticket
+        function addPartToTicket() {
+            const ticketId = parseInt(document.getElementById('part-ticket-id').value);
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            // Get form values
+            const name = document.getElementById('part-name').value;
+            const quantity = parseInt(document.getElementById('part-quantity').value);
+            const cost = parseFloat(document.getElementById('part-cost').value) || 0;
+            
+            // Add part to ticket
+            ticket.parts.push({
+                name,
+                quantity,
+                cost
+            });
+            
+            // Save data
+            saveAllData();
+            
+            // Reset form
+            document.getElementById('add-part-form').reset();
+            
+            // Close modal
+            document.getElementById('add-part-modal').style.display = 'none';
+            
+            // Show notification
+            showNotification('Part added to ticket!');
+            
+            // Refresh ticket details
+            showTicketDetails(ticketId);
+        }
+        
+        // Filter tickets
+        function filterTickets(filter) {
+            const allTicketsBody = document.getElementById('all-tickets');
+            allTicketsBody.innerHTML = '';
+            
+            let filteredTickets = tickets;
+            
+            if (filter === 'Open') {
+                filteredTickets = tickets.filter(ticket => ticket.status === 'Open' || ticket.status === 'In Progress');
+            } else if (filter === 'Closed') {
+                filteredTickets = tickets.filter(ticket => ticket.status === 'Closed' || ticket.status === 'Resolved');
+            }
+            
+            filteredTickets.forEach(ticket => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.subject}</td>
+                    <td>${ticket.type}</td>
+                    <td><span class="priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span></td>
+                    <td><span class="status-${ticket.status.toLowerCase().replace(' ', '-')}">${ticket.status}</span></td>
+                    <td>${ticket.technician || 'Unassigned'}</td>
+                    <td>${formatDate(ticket.created)}</td>
+                    <td>
+                        <button class="btn btn-primary view-ticket" data-id="${ticket.id}">View</button>
+                    </td>
+                `;
+                allTicketsBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-ticket').forEach(button => {
+                button.addEventListener('click', function() {
+                    const ticketId = parseInt(this.getAttribute('data-id'));
+                    showTicketDetails(ticketId);
+                });
+            });
+        }
+        
+        // Search tickets
+        function searchTickets(query) {
+            const allTicketsBody = document.getElementById('all-tickets');
+            allTicketsBody.innerHTML = '';
+            
+            const filteredTickets = tickets.filter(ticket => 
+                ticket.subject.toLowerCase().includes(query.toLowerCase()) ||
+                ticket.customer.toLowerCase().includes(query.toLowerCase()) ||
+                ticket.description.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            filteredTickets.forEach(ticket => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ticket.id}</td>
+                    <td>${ticket.subject}</td>
+                    <td>${ticket.type}</td>
+                    <td><span class="priority-${ticket.priority.toLowerCase()}">${ticket.priority}</span></td>
+                    <td><span class="status-${ticket.status.toLowerCase().replace(' ', '-')}">${ticket.status}</span></td>
+                    <td>${ticket.technician || 'Unassigned'}</td>
+                    <td>${formatDate(ticket.created)}</td>
+                    <td>
+                        <button class="btn btn-primary view-ticket" data-id="${ticket.id}">View</button>
+                    </td>
+                `;
+                allTicketsBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-ticket').forEach(button => {
+                button.addEventListener('click', function() {
+                    const ticketId = parseInt(this.getAttribute('data-id'));
+                    showTicketDetails(ticketId);
+                });
+            });
+        }
+        
+        // Export to Excel
+        function exportToExcel() {
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Convert tickets to worksheet
+            const ticketsData = tickets.map(ticket => ({
+                ID: ticket.id,
+                Subject: ticket.subject,
+                Description: ticket.description,
+                Type: ticket.type,
+                Priority: ticket.priority,
+                Status: ticket.status,
+                Customer: ticket.customer,
+                Contact: ticket.contact,
+                Technician: ticket.technician,
+                SLA: ticket.sla,
+                Created: ticket.created,
+                Closed: ticket.closed,
+                Parts: ticket.parts.map(part => `${part.name} (x${part.quantity})`).join(', ')
+            }));
+            
+            const ticketsWS = XLSX.utils.json_to_sheet(ticketsData);
+            XLSX.utils.book_append_sheet(wb, ticketsWS, "Tickets");
+            
+            // Convert technicians to worksheet
+            const techsWS = XLSX.utils.json_to_sheet(technicians);
+            XLSX.utils.book_append_sheet(wb, techsWS, "Technicians");
+            
+            // Convert parts to worksheet
+            const partsWS = XLSX.utils.json_to_sheet(parts);
+            XLSX.utils.book_append_sheet(wb, partsWS, "Parts");
+            
+            // Export to file
+            XLSX.writeFile(wb, "IndInnovation_Data_Export.xlsx");
+            
+            // Show notification
+            showNotification('Data exported successfully!');
+        }
+        
+        // Import from Excel
+        function importFromExcel(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                
+                // Process tickets sheet
+                if (workbook.Sheets["Tickets"]) {
+                    const ticketsData = XLSX.utils.sheet_to_json(workbook.Sheets["Tickets"]);
+                    tickets = ticketsData.map(ticket => ({
+                        id: ticket.ID,
+                        subject: ticket.Subject,
+                        description: ticket.Description,
+                        type: ticket.Type,
+                        priority: ticket.Priority,
+                        status: ticket.Status,
+                        customer: ticket.Customer,
+                        contact: ticket.Contact,
+                        technician: ticket.Technician,
+                        sla: ticket.SLA,
+                        created: ticket.Created,
+                        closed: ticket.Closed,
+                        parts: ticket.Parts ? [] : [] // Parts would need more complex parsing
+                    }));
+                }
+                
+                // Process technicians sheet
+                if (workbook.Sheets["Technicians"]) {
+                    technicians = XLSX.utils.sheet_to_json(workbook.Sheets["Technicians"]);
+                }
+                
+                // Process parts sheet
+                if (workbook.Sheets["Parts"]) {
+                    parts = XLSX.utils.sheet_to_json(workbook.Sheets["Parts"]);
+                }
+                
+                // Save data
+                saveAllData();
+                
+                // Refresh views
+                loadDashboard();
+                loadAllTickets();
+                populateTechniciansDropdown();
+                
+                // Show notification
+                showNotification('Data imported successfully!');
+                
+                // Reset file input
+                document.getElementById('import-file').value = '';
+                document.getElementById('process-import-btn').disabled = true;
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Save all data to localStorage
+        function saveAllData() {
+            localStorage.setItem('ind_innovation_tickets', JSON.stringify(tickets));
+            localStorage.setItem('ind_innovation_technicians', JSON.stringify(technicians));
+            localStorage.setItem('ind_innovation_parts', JSON.stringify(parts));
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            document.getElementById('notification-message').textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+    </script>
+</body>
+</html>
